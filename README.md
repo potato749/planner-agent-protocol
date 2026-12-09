@@ -1,4 +1,4 @@
-﻿# planner-agent-protocol（通用版）
+# planner-agent-protocol（通用版）
 
 一套可移植的「策划制多 agent」运行规范。核心不是多派几个 agent，而是把**需求批准、开工复述、非程序决策、实机证据、可溯源报告、失败固化、复用审查**变成硬门禁。
 
@@ -16,6 +16,7 @@
     fantasy-budget.md
   templates/session.md
   tools/check_session.py
+  LICENSE
   README.md
 ```
 
@@ -53,4 +54,8 @@ python tools/check_session.py --selftest
 3. G5 的交付门：项目的版本、发布、联机、文档/页面等检查项。
 
 不要把某个项目的路径、版本号、打包规则写进通用版；那些属于项目适配层。
+
+## License
+
+MIT。见 [LICENSE](LICENSE)。
 
