@@ -59,7 +59,7 @@ G5 必须有一张「断言 → 证据 → 命令/文件 → 时间」表；每�
 ```text
 | 断言 | 证据 | 命令/文件 | 时间 |
 |---|---|---|---|
-| 自测 22/22 | evidence/01-selftest.log | python tools/check_session.py --selftest | 2026-01-01 00:00 |
+| 自测 25/25 | evidence/01-selftest.log | python tools/check_session.py --selftest | 2026-01-01 00:00 |
 | 面板无裁切 | evidence/02-panel.png | <project-ui-shot-command> | 2026-01-01 00:05 |
 ```
 

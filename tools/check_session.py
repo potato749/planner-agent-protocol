@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """策划制 Agent 会话记录校验器。
 
@@ -270,9 +270,14 @@ def check_g0(session: Session, report: Report) -> None:
         report.fail("G0：缺少 Goal（活动 goal 写 id；多步无 goal 写 na（多步任务））")
     elif "goal" in task_type and goal.lower() in {"na", "n/a", "无", "none"}:
         report.fail("G0：任务类型是活动 goal，但 Goal 写 na/无")
-    for key in ("决策基线", "权威源", "验收深度"):
+    for key in ("决策基线", "权威源", "验收深度", "概念校准"):
         if is_placeholder(fields.get(key, "")):
-            report.fail(f"G0：缺少 {key}（开工四问）")
+            report.fail(f"G0：缺少 {key}（开工四问/概念校准）")
+    calibration = fields.get("概念校准", "")
+    if "已质疑" in calibration:
+        for part in ("原因", "用户定义"):
+            if part not in calibration:
+                report.fail(f"G0：概念校准写了已质疑，但缺少「{part}」")
     body = "\n".join(session.sections[name])
     if "目标" not in body or "验收" not in body:
         report.fail("G0：复述缺少「目标」或「验收」")
@@ -331,9 +336,13 @@ def check_g1_5(session: Session, report: Report) -> list[tuple[str, dict[str, st
         return []
     approved = 0
     for label, fields in steps:
-        for key in ("角色", "目标", "预期", "判定", "范围", "风险与回退", "变更", "审核"):
+        for key in ("角色", "目标", "预期", "判定", "范围", "风险与回退", "变更", "偏差检查", "审核"):
             if is_placeholder(fields.get(key, "")):
                 report.fail(f"G1.5「{label}」：缺少 {key}")
+        deviation = fields.get("偏差检查", "")
+        for part in ("设想", "实际", "偏差", "提问"):
+            if part not in deviation:
+                report.fail(f"G1.5「{label}」：偏差检查缺少「{part}」")
         change = fields.get("变更", "")
         if "原计划" in change and "已告知" not in change:
             report.fail(f"G1.5「{label}」：计划有变更但未写「已告知」")
@@ -488,11 +497,15 @@ def check_g5(session: Session, report: Report, g4_conclusion: str, is_goal: bool
         return
     fields = session.fields(name)
     for key in (
-        "Goal", "结论", "交付", "证据", "待决策", "删半演练",
+        "Goal", "结论", "交付", "证据", "目标校准", "待决策", "删半演练",
         "预算双档", "失败账本", "复用审查", "G-Ask",
     ):
         if is_placeholder(fields.get(key, "")):
             report.fail(f"G5：缺少 {key}")
+    calibration = fields.get("目标校准", "")
+    for part in ("设想", "实际", "偏差", "提问"):
+        if part not in calibration:
+            report.fail(f"G5：目标校准缺少「{part}」")
     goal_value = fields.get("Goal", "").strip()
     goal_conclusion = fields.get("Goal 结论", "").strip()
     if is_goal:
@@ -607,11 +620,12 @@ GOOD_SESSION = """# 会话记录：自测会话
 - 任务类型：多步
 - Goal：na（多步任务）
 - 决策基线：证据优先，不伪造完成
-- 权威源：skills/planner-agent-protocol/SKILL.md（v2）
+- 权威源：skills/planner-agent-protocol/SKILL.md（v2.1）
 - 验收深度：full；合格=自测通过；不合格=只有日志
 - 用户批准：「通过」
 - 批准来源：user
 - 批准时间：2026-01-01 00:00
+- 概念校准：无
 - 待确认：无
 
 ```text
@@ -640,6 +654,7 @@ GOOD_SESSION = """# 会话记录：自测会话
 - 范围：skills/**
 - 风险与回退：可整目录删除
 - 变更：无
+- 偏差检查：设想目标=验证门禁；实际工作=写规范；偏差=一致；提问=无
 - 审核：通过（对照 G0 第 2 条）
 
 ### 步骤 2：验收
@@ -651,6 +666,7 @@ GOOD_SESSION = """# 会话记录：自测会话
 - 范围：只读
 - 风险与回退：无
 - 变更：无
+- 偏差检查：设想目标=0 失败；实际工作=复跑校验；偏差=一致；提问=无
 - 审核：通过（对照 G0 第 2 条）
 
 ## G2 美术
@@ -698,6 +714,7 @@ GOOD_SESSION = """# 会话记录：自测会话
 - 结论：完成
 - 交付：SKILL.md
 - 证据：evidence/01-check.png
+- 目标校准：设想=可执行门禁；实际=字段与自测；偏差=一致；提问=无
 - 删半演练：不适用（原因：自测无运行时代码）
 - 预算双档：幻想档 2 个用例；实机档 1 个用例；差异 1 个
 - 失败账本：无
@@ -876,6 +893,27 @@ def selftest() -> int:
             ),
             1,
             "固化路径",
+            None,
+        ),
+        (
+            "missing-concept-calibration",
+            lambda t: t.replace("- 概念校准：无\n", ""),
+            1,
+            "概念校准",
+            None,
+        ),
+        (
+            "missing-deviation-check",
+            lambda t: t.replace("- 偏差检查：设想目标=验证门禁；实际工作=写规范；偏差=一致；提问=无\n", ""),
+            1,
+            "偏差检查",
+            None,
+        ),
+        (
+            "missing-target-calibration",
+            lambda t: t.replace("- 目标校准：设想=可执行门禁；实际=字段与自测；偏差=一致；提问=无\n", ""),
+            1,
+            "目标校准",
             None,
         ),
     ]
