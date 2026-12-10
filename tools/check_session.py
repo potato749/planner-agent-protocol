@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """策划制 Agent 会话记录校验器。
 
@@ -292,7 +292,10 @@ def check_g1(session: Session, report: Report) -> list[str]:
     if name is None:
         report.fail("缺少 G1 编制章节")
         return []
-    rows = parse_table(lines)
+    text = "\n".join(lines)
+    expert_at = text.find("专家基线")
+    role_text = text[:expert_at] if expert_at >= 0 else text
+    rows = parse_table(role_text.splitlines())
     if len(rows) < 2:
         report.fail("G1：缺少角色表（至少表头 + 1 行角色）")
         return []
@@ -322,6 +325,30 @@ def check_g1(session: Session, report: Report) -> list[str]:
         report.fail("G1：没有有效角色行")
     if is_placeholder(session.fields(name).get("顺序", "")):
         report.fail("G1：缺少执行顺序")
+    rationale = session.fields(name).get("选角依据", "")
+    if is_placeholder(rationale):
+        report.fail("G1：缺少「选角依据」（任务解剖/能力清单/未选理由）")
+    if expert_at < 0:
+        report.fail("G1：缺少「专家基线」表")
+    else:
+        expert_rows = parse_table(text[expert_at:].splitlines())
+        if len(expert_rows) < 2:
+            report.fail("G1：专家基线至少表头 + 1 行角色")
+        else:
+            expert_header, expert_data = expert_rows[0], expert_rows[1:]
+            if len(expert_header) < 4:
+                report.fail(f"G1：专家基线表头需要 4 列，当前 {len(expert_header)} 列")
+            expert_roles = set()
+            for row in expert_data:
+                if len(row) < 4 or not row[0].strip():
+                    continue
+                expert_roles.add(row[0].strip())
+                missing = [expert_header[i] for i in range(1, 4) if is_placeholder(row[i])]
+                if missing:
+                    report.fail(f"G1：专家基线「{row[0].strip()}」缺少 {', '.join(missing)}")
+            missing_roles = [role for role in roles if role not in expert_roles]
+            if missing_roles:
+                report.fail(f"G1：以下角色缺专家基线：{', '.join(missing_roles)}")
     return roles
 
 
@@ -620,7 +647,7 @@ GOOD_SESSION = """# 会话记录：自测会话
 - 任务类型：多步
 - Goal：na（多步任务）
 - 决策基线：证据优先，不伪造完成
-- 权威源：skills/planner-agent-protocol/SKILL.md（v2.1）
+- 权威源：skills/planner-agent-protocol/SKILL.md（v2.2）
 - 验收深度：full；合格=自测通过；不合格=只有日志
 - 用户批准：「通过」
 - 批准来源：user
@@ -637,11 +664,19 @@ GOOD_SESSION = """# 会话记录：自测会话
 
 - 顺序：A → B
 - 汇合点：B 等 A
+- 选角依据：任务解剖=写规范并独立验收｜必须能力=技术写作、验收｜未选角色：领域工程（不改业务代码）
 
 | 角色 | 职业 | 工作范围 | 不负责 | 交付物 | 预估结果 | 验收 | 依赖 |
 |---|---|---|---|---|---|---|---|
 | A | 文档工程 | 写 SKILL.md | 不改代码 | SKILL.md | 读完可执行 | 目检 | — |
 | B | 验收 | 只读检查 | 不写功能 | 证据 | 7/7 通过 | 复跑 | A |
+
+### 专家基线
+
+| 角色 | 领域标准/权威源 | 交付结构 | 禁止的业余做法 |
+|---|---|---|---|
+| A | 技术写作规范；仓库内 SKILL.md | 结论→依据→产物→验收 | 空泛形容词、无来源断言 |
+| B | 校验器协议；命令退出码 | 冻结→复跑→对比→结论 | 只看日志、不复跑 |
 
 ## G1.5 开工审核
 
@@ -914,6 +949,24 @@ def selftest() -> int:
             lambda t: t.replace("- 目标校准：设想=可执行门禁；实际=字段与自测；偏差=一致；提问=无\n", ""),
             1,
             "目标校准",
+            None,
+        ),
+        (
+            "missing-role-rationale",
+            lambda t: t.replace("- 选角依据：任务解剖=写规范并独立验收｜必须能力=技术写作、验收｜未选角色：领域工程（不改业务代码）\n", ""),
+            1,
+            "选角依据",
+            None,
+        ),
+        (
+            "missing-expert-baseline",
+            lambda t: t.replace(
+                "| A | 技术写作规范；仓库内 SKILL.md | 结论→依据→产物→验收 | 空泛形容词、无来源断言 |\n"
+                "| B | 校验器协议；命令退出码 | 冻结→复跑→对比→结论 | 只看日志、不复跑 |\n",
+                "",
+            ),
+            1,
+            "专家基线",
             None,
         ),
     ]
