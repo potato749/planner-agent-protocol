@@ -1,0 +1,49 @@
+{
+  "schema": "planner-agent-protocol/v2.3",
+  "task_id": "<YYYYMMDD-HHmm>-<slug>",
+  "tier": "standard",
+  "created_at": "<ISO-8601>",
+  "request": {
+    "text": "<用户原话/授权范围>",
+    "approved_by": "user",
+    "approved_at": "<ISO-8601>",
+    "approval_message": "<用户批准消息 ref 或原话>"
+  },
+  "load_evidence": {
+    "path": "<绝对路径>/SKILL.md",
+    "sha256": "<sha256>",
+    "read_at": "<ISO-8601>",
+    "tool": "read"
+  },
+  "goal": {
+    "id": "<get_goal id 或空>",
+    "objective": "<objective 原话或空>"
+  },
+  "meta": {
+    "visual": false,
+    "risk": "normal",
+    "mutates": true
+  },
+  "roles": [],
+  "steps": [],
+  "evidence": [],
+  "gates": {
+    "g0": true,
+    "g2": {
+      "applicable": false,
+      "type": "",
+      "anchor": "",
+      "user_choice": "",
+      "quote": "",
+      "rewrite": "",
+      "plain_confirmation": "",
+      "reason": "not applicable unless player-visible assets are generated"
+    },
+    "g5": {
+      "goal_conclusion": "na",
+      "traceability": false,
+      "failure_ledger": false,
+      "reuse_review": ""
+    }
+  }
+}

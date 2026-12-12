@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>策划制 Agent 运行规范 · 总览</title>
+<style>
+  :root{
+    --bg:#0c1711; --panel:#13241b; --panel2:#0f1d15; --line:#2b4636;
+    --ink:#e9f1e9; --muted:#9db3a4; --amber:#e0a84b; --moss:#8fc07a;
+    --red:#d97b6c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1600px;height:1060px;overflow:hidden;background:var(--bg)}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 80% -10%, rgba(143,192,122,.16), transparent 60%),
+      radial-gradient(700px 360px at -5% 105%, rgba(224,168,75,.10), transparent 60%),
+      var(--bg);
+    padding:44px 54px 34px;
+    display:flex;flex-direction:column;gap:22px;
+  }
+  .top{display:flex;justify-content:space-between;align-items:flex-end}
+  .eyebrow{font-size:15px;letter-spacing:.22em;color:var(--moss);text-transform:uppercase}
+  h1{font-size:46px;line-height:1.12;margin-top:10px;letter-spacing:.02em}
+  h1 span{color:var(--amber)}
+  .sub{margin-top:10px;font-size:18px;color:var(--muted);line-height:1.5}
+  .stamp{
+    border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+    font-size:14px;color:var(--muted);white-space:nowrap;background:rgba(19,36,27,.7)
+  }
+  .gates{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .gate{
+    background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);
+    border:1px solid var(--line);border-radius:14px;padding:16px 15px 15px;position:relative;
+    min-height:196px;display:flex;flex-direction:column;gap:9px;
+  }
+  .gate::before{content:"";position:absolute;left:15px;right:15px;top:0;height:3px;border-radius:3px;background:var(--line)}
+  .gate.hot::before{background:var(--amber)}
+  .gate.cool::before{background:var(--moss)}
+  .code{font-size:13px;letter-spacing:.14em;color:var(--amber);font-weight:700}
+  .gate.cool .code{color:var(--moss)}
+  .gate h3{font-size:20px;letter-spacing:.02em}
+  .gate p{font-size:14px;line-height:1.55;color:var(--muted)}
+  .who{margin-top:auto;font-size:12px;color:#c8d7ca;border-top:1px dashed var(--line);padding-top:8px}
+  .who b{color:var(--ink);font-weight:600}
+  .mid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;flex:1}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column}
+  .card h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(224,168,75,.13)}
+  .card.moss .dot{background:var(--moss);box-shadow:0 0 0 4px rgba(143,192,122,.13)}
+  .rule{display:flex;gap:13px;padding:10px 0;border-bottom:1px solid rgba(43,70,54,.55)}
+  .rule:last-child{border-bottom:none;padding-bottom:0}
+  .num{font-size:13px;color:var(--amber);font-weight:700;width:24px;flex:none;padding-top:2px}
+  .rule p{font-size:14.5px;line-height:1.55;color:#dbe7dc}
+  .rule p b{color:#fff;font-weight:600}
+  .rule p small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+  .roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+  .chip{border:1px solid var(--line);background:#0e1f16;border-radius:999px;padding:5px 10px;font-size:12.5px;color:#cfe0d2}
+  .chip.pd{border-color:rgba(224,168,75,.55);color:#f0cd8d}
+  .flow{margin-top:auto;font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:11px}
+  .flow b{color:var(--ink)}
+  .evi{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .evi div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;color:#cfe0d2;background:#0d1c14}
+  .evi b{display:block;color:var(--amber);font-size:11px;letter-spacing:.08em;margin-bottom:3px}
+  .bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--muted)}
+  .bottom .keys{display:flex;gap:18px}
+  .bottom .keys span::before{content:"✓";color:var(--moss);margin-right:6px}
+  .tag{color:var(--muted)}
+  .tag b{color:var(--ink)}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="eyebrow">Mossbrook Workspace · Agent Protocol</div>
+      <h1>策划制 Agent <span>运行规范</span></h1>
+      <div class="sub">策划先对齐需求与概念，再编制职业与边界；每个动作先说清目标、预期与偏差；证据要能重算，加载要能证明。</div>
+    </div>
+    <div class="stamp">planner-agent-protocol · v2.3</div>
+  </div>
+
+  <div class="gates">
+    <div class="gate hot">
+      <div class="code">G0</div><h3>需求门</h3>
+      <p>任务类型 + Goal + 四问 + 概念校准；模糊或可能错的概念先质疑并给原因，用户批准才开工。</p>
+      <div class="who">批准：<b>用户</b> · 质疑不等于改需求</div>
+    </div>
+    <div class="gate cool">
+      <div class="code">G1</div><h3>编制门</h3>
+      <p>先盘点任务与能力，再选最小充分职业集；写范围、不负责、交付、预估、验收与专家基线。</p>
+      <div class="who">发布：<b>策划</b> · 行业专家 · 用户可否决</div>
+    </div>
+    <div class="gate cool">
+      <div class="code">G1.5</div><h3>开工门</h3>
+      <p>每个状态改变命令前复述目标 / 预期 / 判定 / 范围 / 回退；变更与「设想 vs 实际」偏差必须写清。</p>
+      <div class="who">审核：<b>策划</b> · 方向偏差先问</div>
+    </div>
+    <div class="gate hot">
+      <div class="code">G2</div><h3>非程序门</h3>
+      <p>画面 / 音乐 / 音效 / 动效 / 文案 / 素材：先给行话 A/B + 人话，用户选定后行话重写。</p>
+      <div class="who">选择：<b>用户</b> · 不替用户拍板</div>
+    </div>
+    <div class="gate cool">
+      <div class="code">G4</div><h3>实机证据门</h3>
+      <p>多步 / Goal 至少 1 张实机图 / 视频；逐项对比预估与实测，无证据=未完成。</p>
+      <div class="who">采集：<b>执行</b> · 判定：独立验收</div>
+    </div>
+    <div class="gate hot">
+      <div class="code">G5</div><h3>总报告</h3>
+      <p>Goal 报告 + 目标校准 + 可溯源表 + 失败账本 + 复用审查；证据带 SHA-256 / 命令 / 退出码，策划只做裁决。</p>
+      <div class="who">提交：<b>策划 → 用户</b></div>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="card">
+      <h2><span class="dot"></span>四条底线</h2>
+      <div class="rule"><div class="num">01</div><p><b>需求先批准</b><small>目标级 G0 只做一次；范围、验收、美术方向一变就重开。</small></p></div>
+      <div class="rule"><div class="num">02</div><p><b>动手先复述</b><small>只读侦察一次说明即可；写、删、发布、付费逐次审核。</small></p></div>
+      <div class="rule"><div class="num">03</div><p><b>交付看实机</b><small>设计稿、旧图、纯日志不算；Goal 必须有实机图 + 可溯源报告。</small></p></div>
+      <div class="rule"><div class="num">04</div><p><b>两次就固化</b><small>同一问题第二次出现：封装 skill 或硬检查，不允许第三次再试。</small></p></div>
+    </div>
+
+    <div class="card moss">
+      <h2><span class="dot"></span>角色：先盘点，再派专家</h2>
+      <div class="roles">
+        <span class="chip pd">策划 PD</span><span class="chip">系统 / 数值</span><span class="chip">玩法 / 关卡</span>
+        <span class="chip">LAN / 服务端</span><span class="chip">UI / UX</span><span class="chip">技术美术</span>
+        <span class="chip">3D / 动画</span><span class="chip">音频 / 叙事</span><span class="chip">性能 / 安全</span>
+        <span class="chip">数据 / 工具链</span><span class="chip">合规 / 本地化</span><span class="chip">独立验收</span>
+      </div>
+      <div class="flow">
+        先做<b>任务解剖 + 能力清单</b>，再选最小充分职业集；角色库不是上限。<br>
+        每个角色写<b>专家基线</b>：行业标准 / 权威源 / 交付结构 / 禁止的业余做法。<br>
+        交付按「结论→依据→方案→风险→验收」组织，引用到文件 / 命令 / 版本。<br>
+        写作用域不重叠；需要独立验收时，验收角色<b>不写功能代码</b>。
+      </div>
+      <div class="evi">
+        <div><b>LITE</b>只读 · 不派角色 · 不造证据</div>
+        <div><b>STANDARD</b>1–4 角色 · 加载证明 · 清单</div>
+        <div><b>STRICT</b>2–6 角色 · 独立验收 · 命令/退出码</div>
+        <div><b>预估</b>数字或可观察状态 + 证据形态</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>幻想预算</h2>
+      <div class="rule"><div class="num">100×</div><p><b>规划按上限想</b><small>多方案、全量回归、额外证据、压力测试，不因省 token 砍范围。</small></p></div>
+      <div class="rule"><div class="num">½</div><p><b>交付按删半做</b><small>可选模块失败只降级；删掉一半装饰，核心仍能启动、读档、进房。</small></p></div>
+      <div class="rule"><div class="num">2</div><p><b>双档报告</b><small>幻想档 vs 实机档；真实资源触顶如实说，不静默缩水。</small></p></div>
+      <div class="flow">删半演练：列可选半区 → 禁用 → 核心烟测 → 记录 → 恢复。</div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="keys">
+      <span>开工前自动加载</span><span>职业按风险分级</span><span>子 agent 是专家</span><span>证据可重算</span><span>偏差常校准</span>
+    </div>
+    <div class="tag">校验：<b>python tools/protocol.py check</b> · 14/14 自测 · 缺加载/哈希不符/证据不足即 FAIL</div>
+  </div>
+</body>
+</html>
+
